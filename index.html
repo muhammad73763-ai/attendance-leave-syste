@@ -31,115 +31,114 @@
       padding: 16px;
       margin-bottom: 14px;
     }
-    h2, h3 { margin: 0 0 12px; }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; }
+    h1, h2 { margin: 0 0 12px; font-size: 1.2rem; }
+    .row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
     input, select, button {
+      width: 100%;
       padding: 10px 12px;
       border-radius: 8px;
       border: 1px solid var(--border);
-      font-size: 14px;
-    }
-    input, select {
       background: #0f172a;
       color: var(--text);
-      flex: 1 1 160px;
+      font-size: 0.95rem;
     }
     button {
       background: var(--accent);
-      color: #fff;
       border: none;
       cursor: pointer;
       font-weight: 600;
     }
-    .btn-ok { background: var(--ok); }
-    .btn-no { background: var(--no); }
-    .btn-out { background: transparent; border: 1px solid var(--border); }
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .badge {
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      background: #334155;
-      margin-right: 6px;
-    }
-    .pending { background: #854d0e; color: #fef08a; }
-    .approved { background: #14532d; color: #86efac; }
-    .rejected { background: #7f1d1d; color: #fca5a5; }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 660px; }
+    button.ok { background: var(--ok); }
+    button.no { background: var(--no); }
+    button.ghost { background: transparent; border: 1px solid var(--border); }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .actions button { width: auto; padding: 7px 12px; font-size: 0.85rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
     th, td {
       border-bottom: 1px solid var(--border);
       padding: 10px 8px;
       text-align: right;
-      vertical-align: top;
+      font-size: 0.9rem;
     }
-    .muted { color: var(--muted); font-size: 13px; }
-    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .pending { background: #854d0e; color: #fef08a; }
+    .approved { background: #14532d; color: #86efac; }
+    .rejected { background: #7f1d1d; color: #fca5a5; }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <!-- چوونەژوورەوە بە کۆد -->
-    <div id="auth-card" class="card">
-      <h2>چوونەژوورەوە بە کۆد</h2>
-      <p class="muted">کۆدی تایبەتی خۆت (بۆ تۆمار و دەستکاری) یان کۆدی بەڕێوەبەر (بۆ بینین و بڕیار) بنووسە.</p>
+    <div id="loginCard" class="card">
+      <h1>چوونەژوورەوە بۆ سیستەمی غیابات و مۆڵەت</h1>
       <div class="row">
-        <input id="access-code" type="password" placeholder="کۆدی چوونەژوورەوە" />
-        <button id="code-login-btn">چوونەژوورەوە</button>
+        <input id="codeInput" type="password" inputmode="numeric" placeholder="کۆدی چوونەژوورەوە بنووسە" />
+        <button id="loginBtn" type="button">چوونەژوورەوە</button>
       </div>
-      <p id="auth-msg" class="muted"></p>
+      <div id="loginMsg" class="muted"></div>
     </div>
 
-    <!-- ناوەوەی سیستەم -->
-    <div id="app-box" style="display:none;">
-      <div class="card topbar">
-        <div>
-          <strong id="role-title"></strong>
-          <span id="role-badge" class="badge"></span>
-        </div>
-        <button id="logout-btn" class="btn-out">چوونەدەرەوە</button>
-      </div>
-
-      <!-- فۆرمی تۆمارکردن و دەستکاری (تەنیا بۆ تۆ / Admin) -->
-      <div id="admin-card" class="card" style="display:none;">
-        <h3 id="form-title">تۆمارکردنی غیابات / مۆڵەت</h3>
-        <div class="row">
-          <input id="emp-name" placeholder="ناوی فەرمانبەر" />
-          <select id="leave-type">
-            <option value="مۆڵەتی کاتی">مۆڵەتی کاتی</option>
-            <option value="مۆڵەتی ساڵانە">مۆڵەتی ساڵانە</option>
-            <option value="مۆڵەتی نەخۆشی">مۆڵەتی نەخۆشی</option>
-            <option value="غیاب">غیاب</option>
-          </select>
-          <input id="leave-date" type="date" />
-          <input id="leave-note" placeholder="تێبینی / ماوە" />
-          <button id="save-btn">تۆمارکردن</button>
-          <button id="cancel-edit-btn" class="btn-out" style="display:none;">پاشگەزبوونەوە</button>
-        </div>
-      </div>
-
-      <!-- خشتەی مۆڵەت و غیابات -->
+    <div id="appSection" class="hidden">
       <div class="card">
-        <h3>خشتەی مۆڵەت و غیابات</h3>
-        <div class="table-wrap">
+        <div class="actions" style="justify-content: space-between; align-items: center;">
+          <div>
+            <h2 id="roleTitle" style="margin:0;"></h2>
+            <div id="authStatus" class="muted">پەیوەست دەبێت...</div>
+          </div>
+          <button id="logoutBtn" class="ghost" type="button">چوونەدەرەوە</button>
+        </div>
+      </div>
+
+      <div id="editorCard" class="card hidden">
+        <h2 id="formTitle">تۆمارکردنی غیابات / مۆڵەت</h2>
+        <input type="hidden" id="editId" />
+        <div class="row">
+          <input id="empName" type="text" placeholder="ناوی فەرمانبەر" />
+          <select id="leaveType">
+            <option value="مۆڵەت">مۆڵەت</option>
+            <option value="غیابات">غیابات</option>
+            <option value="نەخۆشی">نەخۆشی</option>
+          </select>
+          <input id="dateFrom" type="date" />
+          <input id="dateTo" type="date" />
+        </div>
+        <div class="row">
+          <input id="reason" type="text" placeholder="هۆکار / تێبینی" />
+          <div class="actions">
+            <button id="saveBtn" type="button">پاشەکەوتکردن</button>
+            <button id="cancelEditBtn" class="ghost hidden" type="button">پاشگەزبوونەوە</button>
+          </div>
+        </div>
+        <div id="formMsg" class="muted"></div>
+      </div>
+
+      <div class="card">
+        <h2>لیستی داواکارییەکان</h2>
+        <div style="overflow-x:auto;">
           <table>
             <thead>
               <tr>
-                <th>فەرمانبەر</th>
+                <th>ناو</th>
                 <th>جۆر</th>
-                <th>بەروار</th>
-                <th>تێبینی</th>
-                <th>دۆخ</th>
-                <th>بڕیار / کردار</th>
+                <th>لە</th>
+                <th>تا</th>
+                <th>هۆکار</th>
+                <th>بارودۆخ</th>
+                <th>کردار</th>
               </tr>
             </thead>
-            <tbody id="rows"></tbody>
+            <tbody id="rowsBody"></tbody>
           </table>
         </div>
       </div>
@@ -148,234 +147,212 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getAuth, signInAnonymously, signOut, onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, collection, addDoc, updateDoc, deleteDoc,
-      doc, query, orderBy, onSnapshot, serverTimestamp
+      doc, onSnapshot, query, orderBy, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // ١) کۆنفیگی Firebase
-    const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT.firebaseapp.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
+    const CODES = {
+      "873": "editor",
+      "378": "manager"
     };
 
-    // ٢) دوو کۆدی جیاواز (هی خۆت و هی بەڕێوەبەر)
-    const ADMIN_CODE = "873";
-    const MANAGER_CODE = "378";
+    // کۆنفیگی پڕۆژەی attendance-leave-system لە Firebase لێرە دابنێ
+    const firebaseConfig = {
+      apiKey: "REPLACE_WITH_API_KEY",
+      authDomain: "REPLACE_WITH_AUTH_DOMAIN",
+      projectId: "REPLACE_WITH_PROJECT_ID",
+      storageBucket: "REPLACE_WITH_STORAGE_BUCKET",
+      messagingSenderId: "REPLACE_WITH_MESSAGING_SENDER_ID",
+      appId: "REPLACE_WITH_APP_ID"
+    };
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const authCard = document.getElementById("auth-card");
-    const appBox = document.getElementById("app-box");
-    const adminCard = document.getElementById("admin-card");
-    const authMsg = document.getElementById("auth-msg");
-    const rowsEl = document.getElementById("rows");
+    let currentRole = null;
+    let unsubscribe = null;
 
-    const empNameInput = document.getElementById("emp-name");
-    const leaveTypeInput = document.getElementById("leave-type");
-    const leaveDateInput = document.getElementById("leave-date");
-    const leaveNoteInput = document.getElementById("leave-note");
-    const saveBtn = document.getElementById("save-btn");
-    const cancelEditBtn = document.getElementById("cancel-edit-btn");
-    const formTitle = document.getElementById("form-title");
+    const loginCard = document.getElementById("loginCard");
+    const appSection = document.getElementById("appSection");
+    const editorCard = document.getElementById("editorCard");
+    const codeInput = document.getElementById("codeInput");
+    const loginMsg = document.getElementById("loginMsg");
+    const roleTitle = document.getElementById("roleTitle");
+    const authStatus = document.getElementById("authStatus");
+    const rowsBody = document.getElementById("rowsBody");
+    const formMsg = document.getElementById("formMsg");
 
-    let currentRole = null; // "admin" | "manager"
-    let editingId = null;
-    let cachedDocs = new Map();
-    let unsubscribeRows = null;
+    const editId = document.getElementById("editId");
+    const empName = document.getElementById("empName");
+    const leaveType = document.getElementById("leaveType");
+    const dateFrom = document.getElementById("dateFrom");
+    const dateTo = document.getElementById("dateTo");
+    const reason = document.getElementById("reason");
+    const cancelEditBtn = document.getElementById("cancelEditBtn");
+
+    function statusBadge(status) {
+      if (status === "approved") return `<span class="badge approved">قبوڵکراو</span>`;
+      if (status === "rejected") return `<span class="badge rejected">ڕەتکراوە</span>`;
+      return `<span class="badge pending">چاوەڕوان</span>`;
+    }
 
     function resetForm() {
-      editingId = null;
-      empNameInput.value = "";
-      leaveTypeInput.value = "مۆڵەتی کاتی";
-      leaveDateInput.value = "";
-      leaveNoteInput.value = "";
-      saveBtn.textContent = "تۆمارکردن";
-      formTitle.textContent = "تۆمارکردنی غیابات / مۆڵەت";
-      cancelEditBtn.style.display = "none";
+      editId.value = "";
+      empName.value = "";
+      leaveType.value = "مۆڵەت";
+      dateFrom.value = "";
+      dateTo.value = "";
+      reason.value = "";
+      cancelEditBtn.classList.add("hidden");
+      document.getElementById("formTitle").textContent = "تۆمارکردنی غیابات / مۆڵەت";
     }
 
-    function applyRoleUI(role) {
+    async function enterRole(role) {
       currentRole = role;
-      sessionStorage.setItem("dept_role", role);
-      authCard.style.display = "none";
-      appBox.style.display = "block";
-      adminCard.style.display = role === "admin" ? "block" : "none";
-      document.getElementById("role-title").textContent =
-        role === "admin" ? "بەشی تۆمار و دەستکاری" : "بەشی بەڕێوەبەر";
-      document.getElementById("role-badge").textContent =
-        role === "admin" ? "دەسەڵاتی دەستکاری" : "بینین و قبوڵکردن";
-      resetForm();
-      startListener();
-    }
+      loginCard.classList.add("hidden");
+      appSection.classList.remove("hidden");
+      editorCard.classList.toggle("hidden", role !== "editor");
+      roleTitle.textContent = role === "editor" ? "دەسەڵاتی تۆمارکردن و دەستکاری (873)" : "دەسەڵاتی بەڕێوەبەر (378)";
 
-    document.getElementById("code-login-btn").addEventListener("click", async () => {
-      const code = document.getElementById("access-code").value.trim();
-      let role = null;
-      if (code === ADMIN_CODE) role = "admin";
-      else if (code === MANAGER_CODE) role = "manager";
-      else {
-        authMsg.textContent = "کۆدەکە هەڵەیە.";
-        return;
-      }
-
-      authMsg.textContent = "چاوەڕوان بە...";
       try {
         if (!auth.currentUser) {
           await signInAnonymously(auth);
         }
-        authMsg.textContent = "";
-        applyRoleUI(role);
+        authStatus.textContent = "بەستراوەتەوە بە Firestore";
+        startListening();
       } catch (err) {
-        authMsg.textContent = "هەڵە لە پەیوەندی: " + err.message;
+        authStatus.textContent = "هەڵە لە پەیوەندی: " + err.message;
       }
-    });
-
-    document.getElementById("logout-btn").addEventListener("click", async () => {
-      sessionStorage.removeItem("dept_role");
-      currentRole = null;
-      if (unsubscribeRows) {
-        unsubscribeRows();
-        unsubscribeRows = null;
-      }
-      await signOut(auth);
-      appBox.style.display = "none";
-      authCard.style.display = "block";
-      document.getElementById("access-code").value = "";
-    });
-
-    cancelEditBtn.addEventListener("click", resetForm);
-
-    saveBtn.addEventListener("click", async () => {
-      if (currentRole !== "admin") return;
-      const empName = empNameInput.value.trim();
-      const leaveType = leaveTypeInput.value;
-      const leaveDate = leaveDateInput.value;
-      const note = leaveNoteInput.value.trim();
-      if (!empName || !leaveDate) return alert("ناو و بەروار پێویستن.");
-
-      if (editingId) {
-        await updateDoc(doc(db, "leaves", editingId), {
-          empName,
-          leaveType,
-          leaveDate,
-          note,
-          updatedAt: serverTimestamp()
-        });
-      } else {
-        await addDoc(collection(db, "leaves"), {
-          empName,
-          leaveType,
-          leaveDate,
-          note,
-          status: "pending",
-          decisionNote: "",
-          createdAt: serverTimestamp()
-        });
-      }
-      resetForm();
-    });
-
-    function statusBadge(status) {
-      if (status === "approved") return '<span class="badge approved">پەسەندکراو</span>';
-      if (status === "rejected") return '<span class="badge rejected">ڕەتکراو</span>';
-      return '<span class="badge pending">چاوەڕوان</span>';
     }
 
-    function renderRows(snapshot) {
-      cachedDocs.clear();
-      rowsEl.innerHTML = "";
+    function startListening() {
+      if (unsubscribe) unsubscribe();
+      const q = query(collection(db, "leaves"), orderBy("createdAt", "desc"));
+      unsubscribe = onSnapshot(q, (snap) => {
+        rowsBody.innerHTML = "";
+        snap.forEach((d) => {
+          const item = d.data();
+          const tr = document.createElement("tr");
+          let actionsHtml = "";
 
-      snapshot.forEach((snap) => {
-        const d = snap.data();
-        const id = snap.id;
-        cachedDocs.set(id, d);
+          if (currentRole === "editor") {
+            actionsHtml = `
+              <div class="actions">
+                <button type="button" class="ghost edit-btn">دەستکاری</button>
+                <button type="button" class="no del-btn">سڕینەوە</button>
+              </div>
+            `;
+          } else if (currentRole === "manager") {
+            actionsHtml = `
+              <div class="actions">
+                <button type="button" class="ok approve-btn">قبوڵکردن</button>
+                <button type="button" class="no reject-btn">ڕەتکردنەوە</button>
+              </div>
+            `;
+          }
 
-        const tr = document.createElement("tr");
-        let actionHtml = `<div class="muted">${d.decisionNote || "—"}</div>`;
-
-        if (currentRole === "manager") {
-          actionHtml = `
-            <div class="actions">
-              <button class="btn-ok" data-act="approve" data-id="${id}">قبوڵکردن</button>
-              <button class="btn-no" data-act="reject" data-id="${id}">ڕەتکردنەوە</button>
-            </div>
-            <div class="muted">${d.decisionNote || ""}</div>
+          tr.innerHTML = `
+            <td>${item.empName || ""}</td>
+            <td>${item.leaveType || ""}</td>
+            <td>${item.dateFrom || ""}</td>
+            <td>${item.dateTo || ""}</td>
+            <td>${item.reason || ""}</td>
+            <td>${statusBadge(item.status)}</td>
+            <td>${actionsHtml}</td>
           `;
-        } else if (currentRole === "admin") {
-          actionHtml = `
-            <div class="actions">
-              <button class="btn-out" data-act="edit" data-id="${id}">دەستکاری</button>
-              <button class="btn-no" data-act="delete" data-id="${id}">سڕینەوە</button>
-            </div>
-            <div class="muted">${d.decisionNote || ""}</div>
-          `;
-        }
 
-        tr.innerHTML = `
-          <td>${d.empName || ""}</td>
-          <td>${d.leaveType || ""}</td>
-          <td>${d.leaveDate || ""}</td>
-          <td>${d.note || ""}</td>
-          <td>${statusBadge(d.status)}</td>
-          <td>${actionHtml}</td>
-        `;
-        rowsEl.appendChild(tr);
+          if (currentRole === "editor") {
+            tr.querySelector(".edit-btn").onclick = () => {
+              editId.value = d.id;
+              empName.value = item.empName || "";
+              leaveType.value = item.leaveType || "مۆڵەت";
+              dateFrom.value = item.dateFrom || "";
+              dateTo.value = item.dateTo || "";
+              reason.value = item.reason || "";
+              cancelEditBtn.classList.remove("hidden");
+              document.getElementById("formTitle").textContent = "دەستکاری داواکاری";
+            };
+            tr.querySelector(".del-btn").onclick = async () => {
+              await deleteDoc(doc(db, "leaves", d.id));
+            };
+          } else if (currentRole === "manager") {
+            tr.querySelector(".approve-btn").onclick = async () => {
+              await updateDoc(doc(db, "leaves", d.id), { status: "approved" });
+            };
+            tr.querySelector(".reject-btn").onclick = async () => {
+              await updateDoc(doc(db, "leaves", d.id), { status: "rejected" });
+            };
+          }
+
+          rowsBody.appendChild(tr);
+        });
       });
     }
 
-    function startListener() {
-      if (unsubscribeRows) unsubscribeRows();
-      const q = query(collection(db, "leaves"), orderBy("createdAt", "desc"));
-      unsubscribeRows = onSnapshot(q, renderRows);
-    }
-
-    rowsEl.addEventListener("click", async (e) => {
-      const btn = e.target.closest("button");
-      if (!btn) return;
-      const id = btn.dataset.id;
-      const act = btn.dataset.act;
-
-      if (act === "edit" && currentRole === "admin") {
-        const d = cachedDocs.get(id);
-        if (!d) return;
-        editingId = id;
-        empNameInput.value = d.empName || "";
-        leaveTypeInput.value = d.leaveType || "مۆڵەتی کاتی";
-        leaveDateInput.value = d.leaveDate || "";
-        leaveNoteInput.value = d.note || "";
-        saveBtn.textContent = "پاشەکەوتی گۆڕانکاری";
-        formTitle.textContent = "دەستکاریی مۆڵەت / غیابات";
-        cancelEditBtn.style.display = "inline-block";
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } else if (act === "delete" && currentRole === "admin") {
-        if (!confirm("دڵنیایت لە سڕینەوەی ئەم تۆمارە؟")) return;
-        await deleteDoc(doc(db, "leaves", id));
-      } else if ((act === "approve" || act === "reject") && currentRole === "manager") {
-        const decisionNote = prompt(
-          act === "approve" ? "تێبینی قبوڵکردن (ئارەزوومەندانە):" : "هۆکاری ڕەتکردنەوە:"
-        ) ?? "";
-        await updateDoc(doc(db, "leaves", id), {
-          status: act === "approve" ? "approved" : "rejected",
-          decisionNote: decisionNote.trim(),
-          decidedAt: serverTimestamp()
-        });
+    document.getElementById("loginBtn").onclick = () => {
+      const code = codeInput.value.trim();
+      const role = CODES[code];
+      if (!role) {
+        loginMsg.textContent = "کۆدەکە هەڵەیە.";
+        return;
       }
-    });
+      loginMsg.textContent = "";
+      sessionStorage.setItem("leaveRole", role);
+      enterRole(role);
+    };
 
-    onAuthStateChanged(auth, (user) => {
-      const savedRole = sessionStorage.getItem("dept_role");
-      if (user && (savedRole === "admin" || savedRole === "manager")) {
-        applyRoleUI(savedRole);
+    document.getElementById("logoutBtn").onclick = () => {
+      sessionStorage.removeItem("leaveRole");
+      currentRole = null;
+      if (unsubscribe) unsubscribe();
+      appSection.classList.add("hidden");
+      loginCard.classList.remove("hidden");
+      codeInput.value = "";
+    };
+
+    cancelEditBtn.onclick = resetForm;
+
+    document.getElementById("saveBtn").onclick = async () => {
+      if (currentRole !== "editor") return;
+      if (!empName.value.trim() || !dateFrom.value || !dateTo.value) {
+        formMsg.textContent = "تکایە ناو و بەروارەکان پڕ بکەرەوە.";
+        return;
+      }
+      formMsg.textContent = "خەریکی پاشەکەوتکردنە...";
+      try {
+        if (editId.value) {
+          await updateDoc(doc(db, "leaves", editId.value), {
+            empName: empName.value.trim(),
+            leaveType: leaveType.value,
+            dateFrom: dateFrom.value,
+            dateTo: dateTo.value,
+            reason: reason.value.trim()
+          });
+        } else {
+          await addDoc(collection(db, "leaves"), {
+            empName: empName.value.trim(),
+            leaveType: leaveType.value,
+            dateFrom: dateFrom.value,
+            dateTo: dateTo.value,
+            reason: reason.value.trim(),
+            status: "pending",
+            createdAt: serverTimestamp()
+          });
+        }
+        resetForm();
+        formMsg.textContent = "پاشەکەوت کرا.";
+      } catch (err) {
+        formMsg.textContent = "هەڵە: " + err.message;
+      }
+    };
+
+    onAuthStateChanged(auth, () => {
+      const savedRole = sessionStorage.getItem("leaveRole");
+      if (savedRole && CODES && Object.values(CODES).includes(savedRole) && !currentRole) {
+        enterRole(savedRole);
       }
     });
   </script>
